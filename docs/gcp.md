@@ -96,9 +96,10 @@ status, actors, and events.
   if a non-canceled Restart lands while the worker is still reachable.
 - Cancel also deletes `outputs/<name>/`, so the project name is immediately
   free to reuse. A reachable worker does this itself; the gateway covers the
-  case where the worker is already gone. Two guards keep it from destroying
-  work: a reprocess job never owned its folder and is skipped, and the node
-  refuses any project that already has an orthophoto.
+  case where the worker is already gone. Three guards keep it from destroying
+  work: a reprocess job never owned its folder and is skipped, the gateway
+  leaves a folder alone while an unfinished or failed job has the same name, and
+  the node refuses any project that already has an orthophoto.
 - Project names are checked against the bucket at `/task/new/init`, before a
   single image moves. The check reads the bucket directly rather than the
   5-minute list cache, because a name is taken the moment a worker uploads its

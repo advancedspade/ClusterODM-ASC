@@ -474,9 +474,10 @@ module.exports = {
     },
 
     /**
-     * Other unsettled jobs working under the same project name. Two uploads can
-     * pass the name check together and only collide at dispatch; the loser's
-     * cancel must not then delete the folder the winner is filling.
+     * Other jobs that still need the folder for this project name. Two uploads
+     * can pass the name check together and only collide at dispatch; the loser's
+     * cancel must not then delete the folder the winner is filling. A failed job
+     * counts too: its images are the only copy left to reprocess from.
      */
     activeWithProjectName: async function(uuid, name){
         if (!jobs) return [];
@@ -486,7 +487,7 @@ module.exports = {
         return Object.keys(jobs)
             .map(key => jobs[key])
             .filter(job => job.uuid !== uuid &&
-                           !isTerminal(job.status) &&
+                           (!isTerminal(job.status) || job.status === STATUS.FAILED) &&
                            sanitizeProjectName(job.name, "") === target);
     },
 
