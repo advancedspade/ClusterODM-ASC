@@ -1320,6 +1320,15 @@ async function testProjectNameOwnershipGuard(){
     assert.strictEqual((await jobHistory.activeWithProjectName(loser, "Shared name")).length, 0,
                        "a settled job no longer holds the name");
 
+    const failed = "f1f1f1f1-f1f1-4f1f-8f1f-f1f1f1f1f1f1";
+    await jobHistory.record(failed, "created", {name: "Shared name", status: jobHistory.STATUS.RUNNING});
+    await jobHistory.record(failed, "failed", {status: jobHistory.STATUS.FAILED});
+    assert.strictEqual((await jobHistory.activeWithProjectName(loser, "Shared name")).length, 1,
+                       "a failed job keeps its images for a reprocess");
+    await jobHistory.record(failed, "deleted", {status: jobHistory.STATUS.DELETED});
+    assert.strictEqual((await jobHistory.activeWithProjectName(loser, "Shared name")).length, 0,
+                       "removing the failed job frees the name");
+
     await jobHistory.record(twin, "created", {name: "Shared  name", status: jobHistory.STATUS.RUNNING});
     assert.strictEqual((await jobHistory.activeWithProjectName(loser, "Shared name")).length, 1,
                        "names are compared sanitized, the way the folder is named");
